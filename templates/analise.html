@@ -1,0 +1,41 @@
+{% extends "_layout.html" %}
+{% block titulo %}Analisar PDF{% endblock %}
+{% block corpo %}
+{% if r %}
+<section class="veredito {{ r.geral }}">
+  <h2>{{ r.icone }} {{ r.titulo }}</h2>
+  <p>{{ r.frase }}</p>
+  <p><strong>{{ arquivo }}</strong> · {{ r.tipo }} · Esfera: {{ r.esfera }} · {{ r.trechos|length }} trecho(s):
+     🔴 {{ r.n_conflito }} · 🟡 {{ r.n_analise }} · 🟢 {{ r.n_ok }}</p>
+</section>
+{% if r.esfera == 'Não identificada' %}<p class="aviso">ℹ️ Não foi possível saber se a norma é federal, estadual ou municipal. As regras de competência não foram aplicadas; escolha a esfera e analise de novo.</p>{% endif %}
+{% for a in avisos %}<p class="aviso">ℹ️ {{ a }}</p>{% endfor %}
+{% if parecer %}<section class="bloco"><h2>💬 Análise por IA</h2><p class="ia">{{ parecer }}</p></section>{% endif %}
+<h2>🧾 Trecho por trecho</h2>
+{% for t in r.trechos|sort(attribute='nivel') if t.nivel != 'sem_indicio' %}{{ bloco(t) }}{% endfor %}
+{% if r.n_ok %}<details class="bloco"><summary>🟢 {{ r.n_ok }} trecho(s) sem indício</summary>{% for t in r.trechos if t.nivel == 'sem_indicio' %}{{ bloco(t) }}{% endfor %}</details>{% endif %}
+{% endif %}
+<form class="bloco" method="post" enctype="multipart/form-data">
+  <h2>📄 {{ 'Analisar outro PDF' if r else 'Analisar um PDF' }}</h2>
+  <label for="pdf">Lei, projeto, decreto, edital ou contrato (até 15 MB)</label>
+  <input id="pdf" type="file" name="pdf" accept="application/pdf,.pdf" required>
+  <label for="esfera">Esfera da norma</label>
+  <select id="esfera" name="esfera"><option value="">Identificar pelo texto</option><option>Federal</option><option>Estadual</option><option>Municipal</option></select>
+  {% if ia_ativa %}<label class="caixa"><input type="checkbox" name="usar_ia"> Pedir também uma análise por IA (o texto do PDF será enviado à Anthropic)</label>{% endif %}
+  <button>Analisar</button>
+  <p class="exemplos">PDFs fictícios para testar:
+    <a href="{{ url_for('exemplos', nome='lei_ficticia_com_problemas.pdf') }}">lei com problemas</a>
+    <a href="{{ url_for('exemplos', nome='lei_ficticia_sem_problemas.pdf') }}">lei sem problemas</a></p>
+</form>
+{% endblock %}
+{% macro bloco(t) %}
+<article class="trecho {{ t.nivel }}">
+  <h3>{{ resultados[t.nivel].icone }} {{ t.nome }}</h3>
+  <blockquote>{{ t.texto }}</blockquote>
+  {% for a in t.alertas %}<div class="alerta">
+    <h4>{{ a.icone }} {{ a.tema }}</h4><p>{{ a.motivo }}</p>
+    <p class="lei"><strong>{{ a.dispositivo[0]|upper }}{{ a.dispositivo[1:] }}:</strong> {% if a.fonte %}{{ a.fonte.texto }}{% else %}texto fora da base atual.{% endif %}</p>
+  </div>{% endfor %}
+  {% if t.relacionados %}<details><summary>🔗 Dispositivos relacionados</summary>{% for d in t.relacionados %}<p class="lei"><strong>{{ d.rotulo[0]|upper }}{{ d.rotulo[1:] }}:</strong> {{ d.texto }}</p>{% endfor %}</details>{% endif %}
+</article>
+{% endmacro %}

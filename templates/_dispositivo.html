@@ -1,0 +1,8 @@
+{% macro cartao(d) %}
+<article class="disp">
+  <h3>📖 {{ d.rotulo[0]|upper }}{{ d.rotulo[1:] }}{% if d.emenda %} <span class="selo">EC {{ d.emenda }}</span>{% endif %}</h3>
+  {% if d.contexto %}<p class="ctx">{{ d.contexto }}</p>{% endif %}
+  <p class="lei">{{ d.texto }}</p>
+  <p class="onde">{{ d.titulo }}{% if d.secao %} › {{ d.secao }}{% endif %}</p>
+</article>
+{% endmacro %}

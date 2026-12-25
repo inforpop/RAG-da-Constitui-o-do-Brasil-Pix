@@ -1,0 +1,9 @@
+flask>=3.0
+numpy>=1.26
+scikit-learn>=1.4
+pypdf>=5.0
+requests>=2.31
+gunicorn>=22.0; platform_system != "Windows"
+# Opcional, para ler PDF escaneado (exige Tesseract e Poppler instalados):
+# pytesseract
+# pdf2image

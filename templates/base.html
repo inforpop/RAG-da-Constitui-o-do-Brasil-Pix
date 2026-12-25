@@ -1,0 +1,22 @@
+{% extends "_layout.html" %}
+{% block titulo %}Base legal{% endblock %}
+{% block corpo %}
+<section class="bloco">
+  <h2>📚 Texto em uso</h2>
+  <p>{% if base.completa %}✅ Texto integral: {{ base.n_artigos }} artigos e {{ base.n_adct }} do ADCT{% else %}📌 Seleção que acompanha o projeto: {{ base.n_artigos }} artigos, conferidos no site do Planalto em 23/12/2026{% endif %}.
+  Emenda mais recente citada: EC {{ base.ultima_ec }}.</p>
+</section>
+<section class="duas">
+  <form class="bloco" method="post"><h2>⬇️ Baixar do Planalto</h2>
+    <p>Busca o <a href="{{ url_planalto }}">texto compilado oficial</a> e refaz o índice. Repita quando sair uma nova emenda.</p>
+    {% if pede_senha %}<label>Senha de administrador <input type="password" name="senha" required></label>{% endif %}
+    <button name="acao" value="baixar">Baixar texto integral</button></form>
+  <form class="bloco" method="post" enctype="multipart/form-data"><h2>⬆️ Enviar arquivo</h2>
+    <label for="arquivo">Constituição completa em PDF, HTML ou TXT</label><input id="arquivo" type="file" name="arquivo" accept=".pdf,.htm,.html,.txt" required>
+    {% if pede_senha %}<label>Senha de administrador <input type="password" name="senha" required></label>{% endif %}
+    <button name="acao" value="enviar">Instalar arquivo</button></form>
+</section>
+<h2>🗂️ Navegar pelo texto</h2>
+{% for t, itens in por_titulo.items() %}<details class="bloco"><summary>{{ t }} ({{ itens|length }})</summary>
+{% for d in itens %}<p class="lei n{{ d.nivel }}"><strong>{{ d.rotulo[0]|upper }}{{ d.rotulo[1:] }}:</strong> {{ d.texto }}</p>{% endfor %}</details>{% endfor %}
+{% endblock %}

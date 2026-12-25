@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block titulo %}RAG da Constituição{% endblock %}</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚖️</text></svg>">
+<link rel="stylesheet" href="{{ url_for('static', filename='estilo.css') }}">
+</head>
+<body>
+<div class="fixo" id="fixo">
+<header class="topo"><div class="miolo topo-grade">
+  <div>
+    <h1>⚖️ RAG da Constituição do Brasil</h1>
+    <p class="sub">Consulte a Constituição e envie um PDF para ver se ele tem indícios de inconstitucionalidade.</p>
+    <address>
+      <strong>📞 Meus Contatos:</strong> <a href="https://www.inforpop.com">www.inforpop.com</a>
+      <span>📱 WhatsApp: <a href="https://wa.me/5521999618643">55 21 99961-8643</a></span>
+      <span>✉️ Email: <a href="mailto:inforpop@hotmail.com">inforpop@hotmail.com</a></span>
+      <span>🔗 LinkedIn: <a href="https://www.linkedin.com/in/pedro-paulo-ribeiro-pcd-1451498/">Pedro Paulo Ribeiro</a></span>
+    </address>
+  </div>
+  <img src="{{ url_for('static', filename='cabecalho.png') }}" width="576" height="212"
+       alt="Qualidade, Agilidade e Simplicidade, ao lado do diploma de Ciência de Dados de Pedro Paulo Ribeiro">
+  <section class="pix" aria-labelledby="pix-titulo">
+    <h2 id="pix-titulo">💚 Contribuição Voluntária</h2>
+    <img src="{{ url_for('static', filename='pix.svg') }}" width="135" height="135" alt="QR Code do Pix de R$ 100,00 para inforpop@hotmail.com">
+    <p>Pix de <strong>R$ 100,00</strong><br>inforpop@hotmail.com</p>
+    <button type="button" id="copiar" data-pix="{{ pix_codigo }}">Copiar código Pix</button>
+  </section>
+</div></header>
+<nav aria-label="Principal"><div class="miolo">
+  {% for id, rota, rotulo in [('painel','painel','📊 Dashboard'),('consulta','consulta','🔎 Consultar'),('analise','analisar_pdf','📄 Analisar PDF'),('base','base_legal','📚 Base legal')] %}
+  <a href="{{ url_for(rota) }}" {% if pagina == id %}aria-current="page"{% endif %}>{{ rotulo }}</a>
+  {% endfor %}
+  <button type="button" class="ir-pix" id="ir-pix">💚 Contribuir</button>
+</div></nav>
+</div>
+<main class="miolo">
+  {% for m in get_flashed_messages() %}<p class="aviso" role="status">ℹ️ {{ m }}</p>{% endfor %}
+  {% if not base.completa %}
+  <p class="aviso">📌 A base atual é uma seleção de {{ base.n_artigos }} artigos, alguns só em parte.
+    <a href="{{ url_for('base_legal') }}">Instale o texto integral</a> para consultar toda a Constituição.</p>
+  {% endif %}
+  {% block corpo %}{% endblock %}
+</main>
+<footer class="miolo">⚠️ Ferramenta de estudo e triagem. Não substitui advogado. Quem declara uma norma inconstitucional é o
+  Judiciário (arts. 97 e 102 da Constituição).</footer>
+<script>
+(function () {
+  var botao = document.getElementById('copiar'), rotulo = botao.textContent;
+  function avisar(t) { botao.textContent = t; setTimeout(function () { botao.textContent = rotulo; }, 2500); }
+  function reserva(texto) { // navegadores antigos ou site sem HTTPS
+    var c = document.createElement('textarea'), ok = false;
+    c.value = texto; c.style.position = 'fixed'; c.style.opacity = '0';
+    document.body.appendChild(c); c.select();
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    c.remove(); if (ok) avisar('Código copiado'); else prompt('Copie o código Pix:', texto);
+  }
+  botao.addEventListener('click', function () {
+    var texto = botao.dataset.pix;
+    if (navigator.clipboard && window.isSecureContext)
+      navigator.clipboard.writeText(texto).then(function () { avisar('Código copiado'); }, function () { reserva(texto); });
+    else reserva(texto);
+  });
+  // Em telas pequenas só o menu fica fixo: o topo sobe o tamanho exato dele.
+  var fixo = document.getElementById('fixo'), topo = fixo.querySelector('.topo'), menu = fixo.querySelector('nav');
+  function medir() {
+    var pequena = matchMedia('(max-width:900px),(max-height:620px)').matches;
+    fixo.style.top = pequena ? -topo.offsetHeight + 'px' : '0';
+    document.documentElement.style.scrollPaddingTop = (pequena ? menu.offsetHeight : fixo.offsetHeight) + 12 + 'px';
+  }
+  medir(); addEventListener('resize', medir); addEventListener('load', medir);
+  document.getElementById('ir-pix').addEventListener('click', function () { scrollTo(0, 0); botao.focus({ preventScroll: true });
+    document.querySelector('.pix').scrollIntoView({ block: 'center' }); });
+})();
+</script>
+</body></html>

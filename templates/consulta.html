@@ -1,0 +1,16 @@
+{% extends "_layout.html" %}{% from "_dispositivo.html" import cartao %}
+{% block titulo %}Consultar a Constituição{% endblock %}
+{% block corpo %}
+<form class="bloco">
+  <h2>🔎 Consultar a Constituição</h2>
+  <label for="q">Sua pergunta ou o número do artigo</label>
+  <div class="linha"><input id="q" name="q" value="{{ pergunta }}" required maxlength="500"><button>Consultar</button></div>
+  <p class="exemplos">Exemplos: {% for e in exemplos %}<a href="{{ url_for('consulta', q=e) }}">{{ e }}</a>{% endfor %}</p>
+</form>
+{% if pergunta %}
+  {% if aviso %}<p class="aviso">ℹ️ {{ aviso }}</p>{% endif %}
+  {% if texto_ia %}<section class="bloco"><h2>💬 Resposta</h2><p class="ia">{{ texto_ia }}</p><p class="onde">Escrita por IA a partir dos dispositivos abaixo. Confira no texto.</p></section>{% endif %}
+  {% if achados %}<h2>📜 O que a Constituição diz</h2>{% for d in achados %}{{ cartao(d) }}{% endfor %}
+  {% else %}<p class="bloco">Nenhum dispositivo da base trata disso com clareza. Tente outras palavras{% if not base.completa %} ou instale o texto integral{% endif %}.</p>{% endif %}
+{% endif %}
+{% endblock %}
